@@ -1,0 +1,24 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model PatientRecord {
+  id        String   @id @default(uuid())
+  water     Int      // Water intake in ml
+  meds      Boolean  // Medication taken status
+  mood      String   // Caregiver observation
+  createdAt DateTime @default(now())
+}
+
+model ExerciseMetric {
+  id            String   @id @default(uuid())
+  leftArmSpeed  Float    // Reaction speed in ms
+  rightArmSpeed Float    // Reaction speed in ms
+  successRate   Float    // Percentage (0-100)
+  createdAt     DateTime @default(now())
+}
