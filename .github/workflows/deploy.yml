@@ -1,0 +1,36 @@
+name: Deploy Rehbera Backend
+
+on:
+  push:
+    branches: [main] # Sadece main branch'ine push yapıldığında çalışır
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Dependencies & Build
+        run: |
+          npm install
+          npx prisma generate
+          npm run build
+
+      - name: Deploy to DigitalOcean via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_IP }}
+          username: root
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd /var/www/rehbera/backend
+            git pull origin main
+            npm install
+            npx prisma generate
+            npm run build
+            pm2 restart rehbera-api || pm2 start dist/index.js --name rehbera-api
