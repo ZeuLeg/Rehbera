@@ -43,17 +43,21 @@ jobs:
           source: "backend/dist/,backend/package.json,prisma/,package.json"
           target: "/var/www/rehbera"
 
-      - name: 6. Sunucuda Başlat (PM2)
+      - name: 6. Sunucuda Başlat (PM2) ve .env Oluştur
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SERVER_IP }}
           username: root
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            cd /var/www/rehbera
-            npm install
-            npx prisma generate
-            cd backend
+            cd /var/www/rehbera/backend
+
+            # Dinamik .env dosyasını oluştur (Gizli veriler GitHub'dan çekilip buraya yazılır)
+            echo "PORT=3000" > .env
+            echo "DATABASE_URL=${{ secrets.DATABASE_URL }}" >> .env
+            echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" >> .env
+
+            # Bağımlılıkları kur ve başlat
             npm install
             pm2 restart rehbera-api || pm2 start dist/index.js --name rehbera-api
             pm2 save
