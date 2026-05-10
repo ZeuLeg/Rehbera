@@ -208,21 +208,11 @@ function App() {
         </div>
       </nav>
       <main className="flex-1 flex flex-col items-center justify-center text-center px-4 pt-10 pb-20 max-w-5xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-sm font-medium mb-8">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-500"></span>
+        <div className="flex items-center justify-center gap-2 text-teal-500/80 text-sm font-medium mb-8 tracking-wide">
+          <i className="fa-solid fa-circle-info"></i>
+          <span>
+            Egzersiz verileri anlık takip edilir ve Gemini AI ile analiz edilir.
           </span>
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-sm font-medium mb-8 leading-none">
-            {/* İkonu biraz küçültüp hizaladık */}
-            <i className="fa-solid fa-circle-info text-[12px]"></i>
-
-            {/* Metne çok hafif bir üst boşluk (pt-[1px]) vererek ikonla tam eşitledik */}
-            <span className="pt-[1px]">
-              Egzersiz verileriniz klinik panele anlık düşer, Gemini AI
-              raporlar.
-            </span>
-          </div>
         </div>
         <h1 className="text-6xl md:text-7xl font-black text-white mb-6 leading-tight">
           Rehabilitasyonda <br />
@@ -437,7 +427,7 @@ function App() {
           <h1 className="text-3xl font-bold">Klinik Bakıcı Paneli</h1>
         </div>
         <div className="text-teal-400 font-medium bg-teal-500/10 px-4 py-2 rounded-full border border-teal-500/20">
-          Hasta: Hüseyin (Zetora #2026)
+          Hasta Adı
         </div>
       </header>
 
