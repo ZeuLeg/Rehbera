@@ -14,17 +14,16 @@ jobs:
       - name: 2. Node.js Kurulumu
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: 3. Derleme (GitHub Runner)
         run: |
-          npm install
-          npx prisma generate
           cd backend
           npm install
+          npx prisma generate
           npm run build
 
-      - name: 4. Sunucuyu Temizle (Eski Hatalı Yapıyı Sil)
+      - name: 4. Sunucuyu Temizle
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SERVER_IP }}
@@ -32,7 +31,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             rm -rf /var/www/rehbera/*
-            mkdir -p /var/www/rehbera
+            mkdir -p /var/www/rehbera/backend
 
       - name: 5. Dosyaları Sunucuya Aktar (SCP Transfer)
         uses: appleboy/scp-action@v0.1.7
@@ -40,10 +39,11 @@ jobs:
           host: ${{ secrets.SERVER_IP }}
           username: root
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: "backend/dist/,backend/package.json,prisma/,package.json"
+          # Sadece backend klasörünün içeriğini transfer ediyoruz
+          source: "backend/dist/,backend/package.json,backend/prisma/,backend/node_modules/"
           target: "/var/www/rehbera"
 
-      - name: 6. Sunucuda Başlat (PM2) ve .env Oluştur
+      - name: 6. Sunucuda Başlat (PM2)
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SERVER_IP }}
@@ -52,12 +52,14 @@ jobs:
           script: |
             cd /var/www/rehbera/backend
 
-            # Dinamik .env dosyasını oluştur (Gizli veriler GitHub'dan çekilip buraya yazılır)
+            # .env dosyasını güvenli bir şekilde oluştur
             echo "PORT=3000" > .env
             echo "DATABASE_URL=${{ secrets.DATABASE_URL }}" >> .env
             echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" >> .env
 
-            # Bağımlılıkları kur ve başlat
-            npm install
+            # Sunucuda ESM uyumlu Client'ı tekrar doğrula
+            npx prisma generate
+
+            # Uygulamayı başlat veya restart et
             pm2 restart rehbera-api || pm2 start dist/index.js --name rehbera-api
             pm2 save
