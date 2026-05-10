@@ -432,7 +432,7 @@ function App() {
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1">
-        {/* SOL: FORM (YENİ ÇOKLU GİRİŞ) */}
+        {/* SOL: FORM (YENİ ÇOKLU GİRİŞ)  */}
         <div className="bg-gray-900 p-6 rounded-3xl border border-gray-800">
           <h2 className="text-xl font-bold mb-6 text-white">
             Günlük Durum Raporu
