@@ -1,66 +1,47 @@
 # 🌟 Rehbera: Yapay Zeka Destekli Bütüncül Rehabilitasyon Sistemi
 
-**Takım:** Zetora (Cengizhan Göçer, Hüseyin Taha)
-**Hackathon:** Bilim Erzurum Hackathon (Mayıs 2026)
+**Canlı Uygulama:** [rehbera.zeuleg.dev](https://rehbera.zeuleg.dev)
+**API Servisi:** [rehbera-api.zeuleg.dev](https://rehbera-api.zeuleg.dev)
+
+**Takım:** Zetora
+**Üyeler:** Cengizhan Göçer, Hüseyin Taha Adanur
+**Etkinlik:** Developers Club Hackathon - Atatürk Üniversitesi (Mayıs 2026)
 
 ---
 
-## 🎯 1. Problem ve Hedef Kitle (Amaç ve Misyon)
+## 🎯 1. Misyon ve Problem Tanımı
 
-**Hedef Kitle:** Fiziksel engelli bireyler, kısıtlı motor becerilerine sahip hastalar ve inme/felç sonrası fizik tedavi gören bireyler.
-**Problem:** Evde devam etmesi gereken fizik tedavi süreçlerinin ölçülememesi, hastanın motivasyon kaybı yaşaması ve bakıcı/doktorların anlık durum (su, ilaç, moral) takibini yapamamasıdır.
-**Çözüm:** Hastaların fiziksel hareketlerini kamera ile algılayıp oyunlaştıran (Elma Toplama) ve bu verileri hastanın günlük sağlık metrikleriyle birleştirerek Büyük Dil Modelleri (LLM) ile analiz eden **ölçülebilir ve dijital** bir sağlık asistanı.
-
----
-
-## 🚀 2. Teknik Altyapı ve Kararlılık (30 Puan)
-
-Sistem endüstri standartlarında, mikroservis mantığına yakın bir monorepo mimarisiyle kurulmuştur. %100 bulut tabanlıdır ve CI/CD hattı ile kesintisiz çalışır.
-
-- **Frontend:** React (Vite.js), TailwindCSS
-- **Backend:** Node.js (Express), Prisma ORM v6
-- **Veritabanı:** PostgreSQL (DigitalOcean VPS üzerinde)
-- **DevOps & Dağıtım:** \* Sunucu: DigitalOcean Ubuntu VPS
-  - Proxy & Güvenlik: Nginx Reverse Proxy, Cloudflare (Full Strict SSL)
-  - CI/CD: GitHub Actions ile tam otomatik derleme ve SCP transferi.
-  - Süreç Yönetimi: PM2 (Zero-downtime restart)
+**Hedef Kitle:** Motor beceri kaybı yaşayan engelli bireyler ve fizik tedavi sürecindeki hastalar.
+**Problem:** Geleneksel rehabilitasyon süreçlerinin hastane dışında takibinin zor olması ve hastanın motivasyonunu kaybetmesi.
+**Çözüm:** MediaPipe AI ile iskelet takibi yaparak egzersizleri oyunlaştıran ve bu verileri Gemini LLM ile analiz ederek kişiselleştirilmiş sağlık asistanlığı sunan dijital bir ekosistem.
 
 ---
 
-## 🧠 3. Kullanılan AI / ML Modelleri ve Kütüphaneler
+## 🚀 2. Teknik Mimari ve Sistem Kararlılığı
 
-Yarışma kuralı Madde 4 gereği projede kullanılan açık kaynak ve API tabanlı modeller:
+Proje, yüksek erişilebilirlik ve ölçeklenebilirlik hedeflenerek modern bir DevOps mimarisiyle kurgulanmıştır.
 
-1. **Görüntü İşleme Modeli:** `Google MediaPipe (Holistic / Pose Landmark)`
-   - _Kullanım Amacı:_ Hastanın bilgisayar kamerası üzerinden vücut iskelet yapısını (2D/3D landmarks) gerçek zamanlı ve donanım hızlandırmalı (WebAssembly) olarak tespit etmek. Kolların Esneklik Açıları (ROM - Range of Motion) bu modelle ölçülür.
-2. **Büyük Dil Modeli (LLM):** `Google Gemini API (@google/generative-ai v0.24)`
-   - _Kullanım Amacı:_ Hastanın oyun skorları, su tüketimi, ilaç takibi ve moral durumunu birleştirerek bakıcıya veya doktora anlık, medikal odaklı tavsiyeler üretmek.
-
----
-
-## ♿ 4. Erişilebilirlik, Kullanıcı Deneyimi ve Problem Çözümü (50 Puan)
-
-- **Oyunlaştırma (Gamification):** Ağrılı ve sıkıcı geçebilen kol kaldırma egzersizleri, MediaPipe entegreli "Elma Toplama" oyunu ile eğlenceli hale getirilmiştir. Giyilebilir hiçbir cihaza (sensör, VR) ihtiyaç yoktur; sadece web kamerası yeterlidir.
-- **Bakıcı Paneli:** Hastanın durumu ve oyun skorları anlık olarak backend veritabanına yansır. Bakıcı, tek bir ekrandan hastanın ilaç, su, moral durumunu girer.
-- **Proaktif Önlem:** Girilen veriler, Gemini AI tarafından analiz edilerek _"Hasta ilacını almamış ve morali bozuk, oyun skoru da düştü. Lütfen x durumuna dikkat edin"_ şeklinde asiste edilir.
+- **Frontend:** React (Vite.js) & TailwindCSS (Vercel üzerinde host edilmektedir).
+- **Backend:** Node.js (Express) & Prisma ORM v6 (DigitalOcean VPS üzerinde).
+- **Veritabanı:** PostgreSQL.
+- **DevOps:** \* **CI/CD:** GitHub Actions ile otomatik derleme ve sunucuya transfer.
+  - **Güvenlik:** Nginx Reverse Proxy, Cloudflare Full Strict SSL.
+  - **Performans:** PM2 ile Zero-Downtime çalışma ve Vercel CDN entegrasyonu.
 
 ---
 
-## ⚙️ 5. Kurulum (Kurumsal Dağıtım)
+## 🧠 3. Kullanılan AI Modelleri ve Teknolojiler
 
-Projenin Backend altyapısı canlıdadır (`https://rehbera-api.zeuleg.dev`).
+Yarışma kuralları gereği kullanılan hazır model ve kütüphaneler:
 
-**Lokalde Çalıştırmak İçin:**
+1.  **Google MediaPipe (Görüntü İşleme):** Hastanın eklem açılarını (ROM) ve hareket hızını gerçek zamanlı tespit etmek için kullanılmıştır.
+2.  **Google Gemini AI (LLM):** `patientController.ts` üzerinden gelen hasta metriklerini analiz ederek profesyonel tavsiyeler üretir.
+3.  **Cross-Origin Isolation:** Yüksek performanslı AI hesaplamaları için `SharedArrayBuffer` ve özel HTTP başlıkları (COOP/COEP) yapılandırılmıştır.
 
-```bash
-# Frontend
-cd frontend
-npm install
-npm run dev
+---
 
-# Backend
-cd backend
-npm install
-npx prisma generate
-npm run dev
-```
+## ♿ 4. Kullanıcı Deneyimi ve Erişilebilirlik
+
+- **Oyunlaştırma:** "Elma Toplama" modülü ile fiziksel egzersizler eğlenceli bir aktiviteye dönüştürülmüştür.
+- **Bakıcı Dashboard:** Hasta verileri (su, ilaç, moral) tek ekranda toplanır ve Gemini AI tarafından yorumlanır.
+- **Minimalist Tasarım:** Koyu tema ve yüksek kontrastlı renk paleti (Teal/Emerald) ile göz yormayan, odaklanmayı artıran bir arayüz sunulmuştur.
