@@ -427,7 +427,7 @@ function App() {
           <h1 className="text-3xl font-bold">Klinik Bakıcı Paneli</h1>
         </div>
         <div className="text-teal-400 font-medium bg-teal-500/10 px-4 py-2 rounded-full border border-teal-500/20">
-          Hasta: Hüseyin (Zetora #2026)
+          Hasta Adı
         </div>
       </header>
 
