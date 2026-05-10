@@ -42,7 +42,13 @@ function App() {
   // VERİTABANI (DASHBOARD) STATE'LERİ
   const [logs, setLogs] = useState([]);
   const [exerciseHistory, setExerciseHistory] = useState([]);
-  const [logInput, setLogInput] = useState({ type: "Su", detail: "" });
+
+  // YENİ: ÇOKLU GİRİŞ VE BOOLEAN İLAÇ STATE'İ
+  const [logInput, setLogInput] = useState({
+    water: "",
+    meds: false,
+    mood: "",
+  });
 
   // YAPAY ZEKA MODAL STATE'İ
   const [aiInsight, setAiInsight] = useState("");
@@ -60,12 +66,13 @@ function App() {
           api.get("/api/exercise/history").catch(() => null),
         ]);
 
-        // 1. Hasta Kayıtlarını (Son 5) Ekrana Formatla
+        // 1. Hasta Kayıtlarını (Son 5) Ekrana Formatla (Çoklu veriye uygun)
         if (patientsRes && patientsRes.success && patientsRes.data) {
           const formattedLogs = patientsRes.data.slice(0, 5).map((record) => ({
             id: record.id,
-            type: record.water > 0 ? "Su" : record.meds ? "İlaç" : "Kayıt",
-            detail: record.water > 0 ? `${record.water}ml` : record.mood,
+            water: record.water,
+            meds: record.meds,
+            mood: record.mood,
             time: new Date(record.createdAt).toLocaleTimeString("tr-TR", {
               hour: "2-digit",
               minute: "2-digit",
@@ -111,41 +118,38 @@ function App() {
   };
 
   // ----------------------------------------------------------------
-  // 3. HASTA KAYDI (POST: Manuel Veri Girişi ve AI Tavsiyesi)
+  // 3. HASTA KAYDI (POST: Çoklu Veri Girişi ve AI Tavsiyesi)
   // ----------------------------------------------------------------
   const handleAddLog = async (e) => {
     e.preventDefault();
-    if (!logInput.detail) return;
 
-    let waterAmount = 0;
-    let medsTaken = false;
-
-    if (logInput.type === "Su") waterAmount = parseInt(logInput.detail) || 250;
-    if (logInput.type === "İlaç") medsTaken = true;
-
+    // Çoklu veriyi Prisma şemasına uygun paketle
     const payload = {
-      water: waterAmount,
-      meds: medsTaken,
-      mood: logInput.detail,
+      water: parseInt(logInput.water) || 0,
+      meds: logInput.meds, // Boolean
+      mood: logInput.mood || "Belirtilmedi",
     };
 
     try {
-      console.log("📤 Backend'e Form Yollanıyor:", payload);
+      console.log("📤 Backend'e Çoklu Form Yollanıyor:", payload);
       const response = await api.post("/api/patient/records", payload);
 
       if (response && response.success) {
         // Yeni kaydı listeye ekle (Optimistic UI)
         const newLog = {
           id: response.data?.id || Date.now(),
-          type: logInput.type,
-          detail: logInput.detail,
+          water: payload.water,
+          meds: payload.meds,
+          mood: payload.mood,
           time: new Date().toLocaleTimeString("tr-TR", {
             hour: "2-digit",
             minute: "2-digit",
           }),
         };
         setLogs([newLog, ...logs].slice(0, 5)); // Sadece son 5'i tut
-        setLogInput({ type: "Su", detail: "" });
+
+        // Formu temizle
+        setLogInput({ water: "", meds: false, mood: "" });
 
         // Backend'den AI tavsiyesi geldiyse Modalı tetikle
         if (response.aiAdvice) {
@@ -188,21 +192,6 @@ function App() {
     setSessionTime(60);
     setCountdown(5);
     setGameState("countdown");
-  };
-
-  const getBadgeColor = (type) => {
-    switch (type) {
-      case "Su":
-        return "bg-blue-500/20 text-blue-400 border-blue-500/30";
-      case "İlaç":
-        return "bg-rose-500/20 text-rose-400 border-rose-500/30";
-      case "Yemek":
-        return "bg-amber-500/20 text-amber-400 border-amber-500/30";
-      case "Kayıt":
-        return "bg-purple-500/20 text-purple-400 border-purple-500/30";
-      default:
-        return "bg-gray-500/20 text-gray-400 border-gray-500/30";
-    }
   };
 
   // ==========================================
@@ -403,7 +392,7 @@ function App() {
           <div className="bg-gradient-to-br from-gray-900 to-gray-950 p-8 rounded-3xl border-2 border-teal-500 shadow-[0_0_50px_rgba(20,184,166,0.3)] max-w-lg w-full transform transition-all scale-105">
             <div className="flex justify-between items-start mb-4">
               <h2 className="text-2xl font-black text-teal-400 flex items-center gap-3">
-                <i className="fa-solid fa-brain"></i> ZeuLeg AI Analizi
+                <i className="fa-solid fa-brain"></i> AI Analizi
               </h2>
               <button
                 onClick={() => setShowAiModal(false)}
@@ -441,46 +430,68 @@ function App() {
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1">
-        {/* SOL: FORM */}
+        {/* SOL: FORM (YENİ ÇOKLU GİRİŞ) */}
         <div className="bg-gray-900 p-6 rounded-3xl border border-gray-800">
           <h2 className="text-xl font-bold mb-6 text-white">
-            Manuel Veri Girişi
+            Günlük Durum Raporu
           </h2>
-          <form onSubmit={handleAddLog} className="space-y-4">
-            <select
-              value={logInput.type}
-              onChange={(e) =>
-                setLogInput({ ...logInput, type: e.target.value })
-              }
-              className="w-full bg-black border border-gray-700 p-3 rounded-xl text-white outline-none focus:border-teal-500"
-            >
-              <option value="Su">Su</option>
-              <option value="İlaç">İlaç</option>
-              <option value="Yemek">Yemek</option>
-              <option value="Kayıt">Duygu/Diğer</option>
-            </select>
-            <input
-              type="text"
-              placeholder="Örn: 250 (Su için ml) veya Parol..."
-              value={logInput.detail}
-              onChange={(e) =>
-                setLogInput({ ...logInput, detail: e.target.value })
-              }
-              className="w-full bg-black border border-gray-700 p-3 rounded-xl text-white outline-none focus:border-teal-500"
-            />
+          <form onSubmit={handleAddLog} className="space-y-5">
+            <div>
+              <label className="text-xs text-gray-500 font-bold uppercase mb-2 block">
+                Su Tüketimi (ml)
+              </label>
+              <input
+                type="number"
+                placeholder="Örn: 250"
+                value={logInput.water}
+                onChange={(e) =>
+                  setLogInput({ ...logInput, water: e.target.value })
+                }
+                className="w-full bg-black border border-gray-700 p-3 rounded-xl text-white outline-none focus:border-teal-500"
+              />
+            </div>
+
+            <div className="flex items-center justify-between p-3 bg-black/50 rounded-xl border border-gray-800">
+              <label className="text-sm font-bold text-gray-300">
+                İlaç Alındı mı?
+              </label>
+              <input
+                type="checkbox"
+                checked={logInput.meds}
+                onChange={(e) =>
+                  setLogInput({ ...logInput, meds: e.target.checked })
+                }
+                className="w-6 h-6 accent-teal-500 cursor-pointer"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs text-gray-500 font-bold uppercase mb-2 block">
+                Duygu Durumu / Not
+              </label>
+              <textarea
+                placeholder="Hastanın genel hali nasıl? (Mutlu, yorgun vb.)"
+                value={logInput.mood}
+                onChange={(e) =>
+                  setLogInput({ ...logInput, mood: e.target.value })
+                }
+                className="w-full bg-black border border-gray-700 p-3 rounded-xl text-white outline-none focus:border-teal-500 h-24 resize-none"
+              />
+            </div>
+
             <button
               type="submit"
-              className="w-full bg-teal-600 hover:bg-teal-500 font-bold py-3 rounded-xl transition-colors shadow-lg"
+              className="w-full bg-teal-600 hover:bg-teal-500 font-bold py-4 rounded-xl transition-all shadow-[0_0_20px_rgba(20,184,166,0.2)]"
             >
-              VERİYİ İŞLE
+              RAPORU GÖNDER
             </button>
           </form>
         </div>
 
-        {/* ORTA: HASTA KAYITLARI (GET) */}
+        {/* ORTA: HASTA KAYITLARI (GÜNCELLENMİŞ LİSTE) */}
         <div className="bg-gray-900 p-6 rounded-3xl border border-gray-800 flex flex-col">
           <h2 className="text-xl font-bold mb-6 flex justify-between items-center">
-            Günlük Loglar{" "}
+            Son Durum Kayıtları{" "}
             <span className="text-xs bg-gray-800 text-gray-400 px-2 py-1 rounded-full">
               Son 5 Kayıt
             </span>
@@ -494,17 +505,28 @@ function App() {
               logs.map((log) => (
                 <div
                   key={log.id}
-                  className="bg-black p-4 rounded-2xl flex justify-between items-center border border-gray-800"
+                  className="bg-black p-4 rounded-2xl border border-gray-800 flex flex-col gap-2"
                 >
-                  <div>
-                    <span
-                      className={`text-xs font-bold uppercase px-2 py-1 rounded border ${getBadgeColor(log.type)}`}
-                    >
-                      {log.type}
+                  <div className="flex justify-between items-center">
+                    <div className="flex gap-2">
+                      <span className="text-[10px] font-bold uppercase px-2 py-1 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                        Su: {log.water}ml
+                      </span>
+                      <span
+                        className={`text-[10px] font-bold uppercase px-2 py-1 rounded border ${
+                          log.meds
+                            ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
+                            : "bg-rose-500/20 text-rose-400 border-rose-500/30"
+                        }`}
+                      >
+                        İlaç: {log.meds ? "ALINDI" : "ALINMADI"}
+                      </span>
+                    </div>
+                    <span className="text-gray-500 text-[10px]">
+                      {log.time}
                     </span>
-                    <p className="mt-2 text-sm text-gray-300">{log.detail}</p>
                   </div>
-                  <span className="text-gray-500 text-xs">{log.time}</span>
+                  <p className="text-sm text-gray-300 italic">"{log.mood}"</p>
                 </div>
               ))
             )}
