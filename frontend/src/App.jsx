@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import CameraStream from "./components/CameraStream";
 
+const [isAiLoading, setIsAiLoading] = useState(false);
+
 // MERKEZİ API İSTEMCİSİ (Cengizhan'ın Canlı Sunucusu)
 const api = axios.create({
   baseURL: "https://rehbera-api.zeuleg.dev",
@@ -122,20 +124,17 @@ function App() {
   // ----------------------------------------------------------------
   const handleAddLog = async (e) => {
     e.preventDefault();
+    setIsAiLoading(true); // YÜKLEME BAŞLADI
 
-    // Çoklu veriyi Prisma şemasına uygun paketle
     const payload = {
       water: parseInt(logInput.water) || 0,
-      meds: logInput.meds, // Boolean
+      meds: logInput.meds,
       mood: logInput.mood || "Belirtilmedi",
     };
 
     try {
-      console.log("📤 Backend'e Çoklu Form Yollanıyor:", payload);
       const response = await api.post("/api/patient/records", payload);
-
       if (response && response.success) {
-        // Yeni kaydı listeye ekle (Optimistic UI)
         const newLog = {
           id: response.data?.id || Date.now(),
           water: payload.water,
@@ -146,19 +145,18 @@ function App() {
             minute: "2-digit",
           }),
         };
-        setLogs([newLog, ...logs].slice(0, 5)); // Sadece son 5'i tut
-
-        // Formu temizle
+        setLogs([newLog, ...logs].slice(0, 5));
         setLogInput({ water: "", meds: false, mood: "" });
 
-        // Backend'den AI tavsiyesi geldiyse Modalı tetikle
         if (response.aiAdvice) {
           setAiInsight(response.aiAdvice);
-          setShowAiModal(true); // Modalı ekranda göster
+          setShowAiModal(true);
         }
       }
     } catch (error) {
       console.error("❌ Log kayıt hatası:", error);
+    } finally {
+      setIsAiLoading(false); // YÜKLEME BİTTİ
     }
   };
 
@@ -210,7 +208,10 @@ function App() {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-500"></span>
           </span>
-          Atatürk Üniversitesi Araştırma Hastanesi İçin Tasarlandı
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-sm font-medium mb-8">
+            <i className="fa-solid fa-circle-info"></i> Egzersiz verileriniz
+            klinik panele anlık düşer, Gemini AI raporlar.
+          </div>
         </div>
         <h1 className="text-6xl md:text-7xl font-black text-white mb-6 leading-tight">
           Rehabilitasyonda <br />
@@ -481,9 +482,21 @@ function App() {
 
             <button
               type="submit"
-              className="w-full bg-teal-600 hover:bg-teal-500 font-bold py-4 rounded-xl transition-all shadow-[0_0_20px_rgba(20,184,166,0.2)]"
+              disabled={isAiLoading}
+              className={`w-full font-bold py-4 rounded-xl transition-all shadow-[0_0_20px_rgba(20,184,166,0.2)] flex justify-center items-center gap-2 ${
+                isAiLoading
+                  ? "bg-teal-800 text-gray-400 cursor-not-allowed"
+                  : "bg-teal-600 hover:bg-teal-500 text-white"
+              }`}
             >
-              RAPORU GÖNDER
+              {isAiLoading ? (
+                <>
+                  <i className="fa-solid fa-spinner animate-spin"></i> Gemini
+                  Analiz Ediyor...
+                </>
+              ) : (
+                "RAPORU GÖNDER"
+              )}
             </button>
           </form>
         </div>
