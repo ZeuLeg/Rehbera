@@ -213,14 +213,10 @@ function App() {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-500"></span>
           </span>
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-sm font-medium mb-8 leading-none">
-            {/* İkonu biraz küçültüp hizaladık */}
-            <i className="fa-solid fa-circle-info text-[12px]"></i>
-
-            {/* Metne çok hafif bir üst boşluk (pt-[1px]) vererek ikonla tam eşitledik */}
-            <span className="pt-[1px]">
-              Egzersiz verileriniz klinik panele anlık düşer, Gemini AI
-              raporlar.
+          <div className="text-teal-500/70 text-sm font-medium mb-8 flex items-center justify-center gap-2">
+            <i className="fa-solid fa-circle-info"></i>
+            <span>
+              Egzersiz verileri anlık takip edilir ve AI ile analiz edilir.
             </span>
           </div>
         </div>
