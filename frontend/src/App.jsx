@@ -2,8 +2,6 @@ import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import CameraStream from "./components/CameraStream";
 
-const [isAiLoading, setIsAiLoading] = useState(false);
-
 // MERKEZİ API İSTEMCİSİ (Cengizhan'ın Canlı Sunucusu)
 const api = axios.create({
   baseURL: "https://rehbera-api.zeuleg.dev",
@@ -22,7 +20,7 @@ api.interceptors.response.use(
 
 function App() {
   const [activePage, setActivePage] = useState("home");
-
+  const [isAiLoading, setIsAiLoading] = useState(false);
   // OYUN STATE'LERİ
   const [gameState, setGameState] = useState("idle");
   const [countdown, setCountdown] = useState(5);
@@ -198,16 +196,8 @@ function App() {
   const renderHome = () => (
     <div className="min-h-screen bg-gray-950 text-white font-sans flex flex-col">
       <nav className="flex items-center justify-between p-6 max-w-7xl mx-auto w-full">
-        {/* LOGO VE YAZI KAPSAYICISI */}
-        <div className="flex items-center gap-3">
-          <img
-            src="/favicon.svg"
-            alt="Rehbera Logo"
-            className="w-10 h-10 animate-pulse"
-          />
-          <div className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-500 tracking-tight">
-            Rehbera
-          </div>
+        <div className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-500 tracking-tight">
+          Rehbera
         </div>
       </nav>
       <main className="flex-1 flex flex-col items-center justify-center text-center px-4 pt-10 pb-20 max-w-5xl mx-auto">
