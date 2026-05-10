@@ -444,7 +444,7 @@ function App() {
               </label>
               <input
                 type="number"
-                placeholder="Örn: 250"
+                placeholder="Örn: 2500"
                 value={logInput.water}
                 onChange={(e) =>
                   setLogInput({ ...logInput, water: e.target.value })
@@ -455,7 +455,7 @@ function App() {
 
             <div className="flex items-center justify-between p-3 bg-black/50 rounded-xl border border-gray-800">
               <label className="text-sm font-bold text-gray-300">
-                İlaç Alındı mı?
+                İlaç alındı mı?
               </label>
               <input
                 type="checkbox"
