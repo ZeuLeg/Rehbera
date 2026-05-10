@@ -196,8 +196,15 @@ function App() {
   const renderHome = () => (
     <div className="min-h-screen bg-gray-950 text-white font-sans flex flex-col">
       <nav className="flex items-center justify-between p-6 max-w-7xl mx-auto w-full">
-        <div className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-500 tracking-tight">
-          Rehbera
+        <div className="flex items-center gap-3">
+          <img
+            src="/favicon.svg"
+            alt="Rehbera Logo"
+            className="w-10 h-10 animate-pulse"
+          />
+          <div className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-500 tracking-tight leading-none pt-1">
+            Rehbera
+          </div>
         </div>
       </nav>
       <main className="flex-1 flex flex-col items-center justify-center text-center px-4 pt-10 pb-20 max-w-5xl mx-auto">
@@ -206,9 +213,15 @@ function App() {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-500"></span>
           </span>
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-sm font-medium mb-8">
-            <i className="fa-solid fa-circle-info"></i> Egzersiz verileriniz
-            klinik panele anlık düşer, Gemini AI raporlar.
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-sm font-medium mb-8 leading-none">
+            {/* İkonu biraz küçültüp hizaladık */}
+            <i className="fa-solid fa-circle-info text-[12px]"></i>
+
+            {/* Metne çok hafif bir üst boşluk (pt-[1px]) vererek ikonla tam eşitledik */}
+            <span className="pt-[1px]">
+              Egzersiz verileriniz klinik panele anlık düşer, Gemini AI
+              raporlar.
+            </span>
           </div>
         </div>
         <h1 className="text-6xl md:text-7xl font-black text-white mb-6 leading-tight">

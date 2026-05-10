@@ -17,6 +17,7 @@ const CameraStream = ({ isPaused, onMetricsUpdate }) => {
   const targetsRef = useRef([]);
   const lastSpawnTime = useRef(0);
   const anglesRef = useRef({ left: 0, right: 0 });
+  const requestRef = useRef(null);
 
   // Kamera döngüsünün isPaused verisini anlık okuması için taktiksel referans
   const isPausedRef = useRef(isPaused);
@@ -168,7 +169,7 @@ const CameraStream = ({ isPaused, onMetricsUpdate }) => {
       if (videoRef.current && videoRef.current.readyState >= 2) {
         await poseRef.current.send({ image: videoRef.current });
       }
-      requestAnimationFrame(runFrame);
+      requestRef.current = requestAnimationFrame(runFrame);
     };
 
     const startCamera = async () => {
@@ -204,6 +205,19 @@ const CameraStream = ({ isPaused, onMetricsUpdate }) => {
     return () => {
       clearInterval(syncInterval);
       if (poseRef.current) poseRef.current.close();
+
+      // EKLENEN KISIM 1: Sonsuz animasyon döngüsünü (işlemci yükünü) kes
+      if (requestRef.current) {
+        cancelAnimationFrame(requestRef.current);
+      }
+
+      // EKLENEN KISIM 2: Kameranın donanımsal ışığını ve veri akışını tamamen kapat
+      if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject;
+        const tracks = stream.getTracks();
+        tracks.forEach((track) => track.stop());
+        videoRef.current.srcObject = null;
+      }
     };
   }, []); // Boş dizi kaldı, AI çökmesi engellendi!
 
